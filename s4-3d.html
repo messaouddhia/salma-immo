@@ -1,0 +1,36 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Appartement S+4 — visite</title>
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#111;color:#fff;font:15px system-ui,sans-serif}
+#v{position:fixed;inset:0;touch-action:none;cursor:grab;overflow:hidden}#v img{position:absolute;left:0;top:0;transform-origin:0 0;max-width:none;user-select:none;-webkit-user-drag:none;transition:opacity .5s}
+.b{border:1px solid #b8963e;background:#191614cc;color:#fff;border-radius:10px;padding:10px 14px;font:inherit;text-decoration:none;cursor:pointer}
+#back{position:fixed;top:10px;left:10px}#name{position:fixed;top:10px;right:10px}#z{position:fixed;right:10px;bottom:100px;display:grid;gap:6px}
+#t{position:fixed;bottom:10px;left:8px;right:8px;display:flex;gap:6px;overflow-x:auto}#t button{flex:0 0 auto;padding:0;border:2px solid #0000;border-radius:10px;background:none;cursor:pointer}#t button:first-child{margin-left:auto}#t button:last-child{margin-right:auto}#t button.on{border-color:#d9b65c}#t img{display:block;width:64px;height:64px;object-fit:cover;border-radius:8px}</style></head><body>
+<div id="v"></div><a class="b" id="back" href="index.html#appart4">← Retour</a><div class="b" id="name"></div>
+<div id="z"><button class="b" aria-label="Zoom avant">+</button><button class="b" aria-label="Zoom arrière">−</button></div><div id="t"></div>
+<script>
+(()=>{
+const P=[[1, "Salon"], [2, "Salon"], [3, "Cuisine"], [4, "Cuisine"], [5, "Couloir"], [6, "Chambre double"], [7, "Chambre double"], [8, "Chambre double 2"], [9, "Chambre double 2"], [10, "Chambre double 2"], [11, "Chambre \u00e0 deux lits"], [12, "Salle de bain"]];
+const $=s=>document.querySelector(s),v=$('#v'),pts=new Map();
+let i=0,img,x=0,y=0,s=1,tx=0,ty=0,ts=1,min=1,vx=0,vy=0,lock=0,out=0;
+const clamp=()=>{const w=img.naturalWidth*ts,h=img.naturalHeight*ts;tx=w<innerWidth?(innerWidth-w)/2:Math.min(0,Math.max(innerWidth-w,tx));ty=h<innerHeight?(innerHeight-h)/2:Math.min(0,Math.max(innerHeight-h,ty))};
+function fit(){min=Math.max(innerWidth/img.naturalWidth,innerHeight/img.naturalHeight);ts=min*1.04;tx=(innerWidth-img.naturalWidth*ts)/2;ty=(innerHeight-img.naturalHeight*ts)/2;clamp();s=ts*.85;x=tx+img.naturalWidth*(ts-s)/2;y=ty+img.naturalHeight*(ts-s)/2}
+function show(n){i=(n+P.length)%P.length;lock=1;out=0;vx=vy=0;const el=new Image();el.alt=P[i][1];el.style.opacity=0;
+el.onload=()=>{const old=img;img=el;v.append(el);fit();el.getBoundingClientRect();el.style.opacity=1;if(old)setTimeout(()=>old.remove(),500);lock=0};
+el.onerror=()=>{lock=0;$('#name').textContent='Photo introuvable'};el.src=`s4-${P[i][0]}.jpg`;
+$('#name').textContent=P[i][1]+' · '+(i+1)+'/'+P.length;[...$('#t').children].forEach((b,k)=>b.classList.toggle('on',k==i))}
+function zoom(f,cx=innerWidth/2,cy=innerHeight/2){if(!img||lock)return;const n=Math.min(min*4,Math.max(min,ts*f));
+if(n>=min*4&&f>1){if(++out>3)show(i+1);return}out=0;tx=cx-(cx-tx)*n/ts;ty=cy-(cy-ty)*n/ts;ts=n;clamp()}
+v.onpointerdown=e=>{v.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);vx=vy=0};
+v.onpointermove=e=>{const p=pts.get(e.pointerId);if(!p||!img)return;const q=[e.clientX,e.clientY];
+if(pts.size==1){vx=q[0]-p[0];vy=q[1]-p[1];tx+=vx;ty+=vy;clamp()}else{const o=[...pts].find(a=>a[0]!=e.pointerId)[1],d=a=>Math.hypot(a[0]-o[0],a[1]-o[1]);zoom(d(q)/(d(p)||1),(q[0]+o[0])/2,(q[1]+o[1])/2)}pts.set(e.pointerId,q)};
+v.onpointerup=v.onpointercancel=e=>pts.delete(e.pointerId);
+v.onwheel=e=>{e.preventDefault();zoom(Math.exp(-e.deltaY*.0018),e.clientX,e.clientY)};
+v.ondblclick=e=>zoom(1.8,e.clientX,e.clientY);
+const [zi,zo]=document.querySelectorAll('#z button');zi.onclick=()=>zoom(1.4);zo.onclick=()=>zoom(1/1.4);
+P.forEach((p,k)=>{const b=document.createElement('button');b.innerHTML=`<img src="s4-${p[0]}.jpg" alt="${p[1]}">`;b.onclick=()=>show(k);$('#t').append(b)});
+onkeydown=e=>{if(e.key=='ArrowRight')show(i+1);if(e.key=='ArrowLeft')show(i-1);if(e.key=='+')zoom(1.4);if(e.key=='-')zoom(1/1.4)};
+onresize=()=>img&&fit();
+(function loop(){if(img){if(!pts.size&&Math.hypot(vx,vy)>.3){tx+=vx*=.92;ty+=vy*=.92;clamp()}s+=(ts-s)*.18;x+=(tx-x)*.18;y+=(ty-y)*.18;img.style.transform=`translate(${x}px,${y}px) scale(${s})`}requestAnimationFrame(loop)})();
+show(0);
+
+})();
+</script></body></html>

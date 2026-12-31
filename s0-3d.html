@@ -7,6 +7,7 @@
 <div id="v"></div><a class="b" id="back" href="index.html#houses">← Retour</a><div class="b" id="name"></div>
 <div id="z"><button class="b" aria-label="Zoom avant">+</button><button class="b" aria-label="Zoom arrière">−</button></div><div id="t"></div>
 <script>
+(()=>{
 const P=[[2,'Salon'],[1,'Salon'],[8,'Cuisine'],[3,'Salon'],[4,'Chambre et dressing'],[5,'Chambre'],[6,'Lit'],[7,'Dressing'],[9,'Salle de bain']];
 const $=s=>document.querySelector(s),v=$('#v'),pts=new Map();
 let i=0,img,x=0,y=0,s=1,tx=0,ty=0,ts=1,min=1,vx=0,vy=0,lock=0,out=0;
@@ -30,4 +31,6 @@ onkeydown=e=>{if(e.key=='ArrowRight')show(i+1);if(e.key=='ArrowLeft')show(i-1);i
 onresize=()=>img&&fit();
 (function loop(){if(img){if(!pts.size&&Math.hypot(vx,vy)>.3){tx+=vx*=.92;ty+=vy*=.92;clamp()}s+=(ts-s)*.18;x+=(tx-x)*.18;y+=(ty-y)*.18;img.style.transform=`translate(${x}px,${y}px) scale(${s})`}requestAnimationFrame(loop)})();
 show(0);
+
+})();
 </script></body></html>
