@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://salma-immo.it.com/sitemap.xml
